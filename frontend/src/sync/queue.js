@@ -30,3 +30,6 @@ export async function syncResults() {
 
 // Try again when the connection comes back
 window.addEventListener('online', syncResults);
+// Also try when the app opens, then every 10 seconds
+syncResults();
+setInterval(syncResults, 10000);
