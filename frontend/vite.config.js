@@ -8,7 +8,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: { name: 'DyslexiLearn', short_name: 'DyslexiLearn' },
-      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,mp3}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,mp3,woff2}'] },
     }),
   ],
   server: { proxy: { '/api': 'http://localhost:3000' } },
