@@ -1,122 +1,98 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import React, { useState } from 'react';
+import { listActivities } from './activities/ActivityRegistry.js';
 
-function App() {
-  const [count, setCount] = useState(0)
+const CHILD = 'sample-child';
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+export default function App() {
 
-      <div className="ticks"></div>
+    const [session, setSession] = useState(null);
+    const [i, setI] = useState(0);
+    const [results, setResults] = useState([]);
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
+    const begin = a => {
+        setSession({ ...a.start(), api: a });
+        setI(0);
+        setResults([]);
+    };
+
+    const answer = chosen => {
+        const q = session.questions[i];
+
+        setResults([
+            ...results,
+            {
+                child: CHILD,
+                ...session.api.complete(q, chosen)
+            }
+        ]);
+
+        setI(i + 1);
+    };
+
+    if (!session) {
+        return (
+            <div style={{ textAlign: 'center', fontSize: 28 }}>
+                <h1>Choose an activity</h1>
+
+                {listActivities().map(a => (
+                    <button
+                        key={a.id}
+                        style={{
+                            fontSize: 28,
+                            margin: 8,
+                            padding: 24
+                        }}
+                        onClick={() => begin(a)}
+                    >
+                        {a.title}
+                    </button>
+                ))}
+            </div>
+        );
+    }
+
+    if (i >= session.questions.length) {
+        return (
+            <div style={{ textAlign: 'center', fontSize: 24 }}>
+                <h1>
+                    Stars: {results.reduce((s, r) => s + r.stars, 0)}
+                    {' / '}
+                    {results.length}
+                </h1>
+
+                <pre style={{ textAlign: 'left', fontSize: 14 }}>
+                    {JSON.stringify(results, null, 2)}
+                </pre>
+
+                <button
+                    style={{ fontSize: 24 }}
+                    onClick={() => setSession(null)}
                 >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+                    Back
+                </button>
+            </div>
+        );
+    }
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    const q = session.questions[i];
+
+    return (
+        <div style={{ textAlign: 'center', fontSize: 28 }}>
+            <h2>{q.prompt}</h2>
+
+            {q.options.map(o => (
+                <button
+                    key={o}
+                    style={{
+                        fontSize: 40,
+                        margin: 12,
+                        padding: 28
+                    }}
+                    onClick={() => answer(o)}
+                >
+                    {o}
+                </button>
+            ))}
+        </div>
+    );
 }
-
-export default App
