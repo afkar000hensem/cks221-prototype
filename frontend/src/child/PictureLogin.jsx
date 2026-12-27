@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLanguage } from "./lang.jsx";
 
 // Dummy data: replace with Person 2's login API later
 const PROFILES = [
@@ -19,6 +20,7 @@ export default function PictureLogin({ onLogin }) {
   const [child, setChild] = useState(null);
   const [picked, setPicked] = useState([]);
   const [retry, setRetry] = useState(false);
+  const { t, toggle, button } = useLanguage();
 
   function choose(id) {
     const next = [...picked, id];
@@ -32,7 +34,10 @@ export default function PictureLogin({ onLogin }) {
   if (!child) {
     return (
       <main className="screen">
-        <h1>Who are you?</h1>
+        <header className="topbar">
+          <h1>{t.who}</h1>
+          <button onClick={toggle}>🌐 {button}</button>
+        </header>
         <div className="tiles">
           {PROFILES.map((p) => (
             <button key={p.id} className="tile" onClick={() => setChild(p)}>
@@ -48,19 +53,19 @@ export default function PictureLogin({ onLogin }) {
   return (
     <main className="screen">
       <header className="topbar">
-        <h1>Tap your 3 pictures</h1>
+        <h1>{t.tap}</h1>
         <button onClick={() => { setChild(null); setPicked([]); setRetry(false); }}>
-          ⬅ Back
+          ⬅ {t.back}
         </button>
       </header>
       <p role="status">
-        {retry ? "🙂 Let’s try again" : `${picked.length} of 3 picked`}
+        {retry ? `🙂 ${t.retry}` : `${picked.length} ${t.picked}`}
       </p>
       <div className="tiles">
         {PICTURES.map((p) => (
           <button key={p.id} className="tile" onClick={() => choose(p.id)}>
             <span aria-hidden="true">{p.icon}</span>
-            {p.id}
+            {t[p.id]}
           </button>
         ))}
       </div>

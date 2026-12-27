@@ -1,24 +1,26 @@
 import { useState } from "react";
+import { useLanguage } from "./lang.jsx";
 
 // Add a new tile here; the layout does not need to change
 const TILES = [
-  { id: "audiobook", label: "Audiobooks", icon: "📖", color: "var(--audio)" },
-  { id: "phonics", label: "Phonics Match", icon: "🔤", color: "var(--phonics)" },
-  { id: "quiz", label: "Quiz", icon: "❓", color: "var(--quiz)" },
-  { id: "rewards", label: "My Rewards", icon: "⭐", color: "var(--reward)" },
+  { id: "audiobook", icon: "📖", color: "var(--audio)" },
+  { id: "phonics", icon: "🔤", color: "var(--phonics)" },
+  { id: "quiz", icon: "❓", color: "var(--quiz)" },
+  { id: "rewards", icon: "⭐", color: "var(--reward)" },
 ];
 
-function speak(text) {
+function speak(text, lang) {
   if (!("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
   const voice = new SpeechSynthesisUtterance(text);
-  voice.lang = "en-US";
+  voice.lang = lang;
   voice.rate = 0.85;
   window.speechSynthesis.speak(voice);
 }
 
 export default function ChildHome({ name, onOpen }) {
-  const [large, setLarge] = useState(false);
+  const [large, setLarge] = useState(() => document.documentElement.dataset.text === "large");
+  const { t, toggle, button } = useLanguage();
 
   function toggleSize() {
     document.documentElement.dataset.text = large ? "" : "large";
@@ -26,25 +28,26 @@ export default function ChildHome({ name, onOpen }) {
   }
 
   const readAloud = () =>
-    speak(`Hello ${name}. Choose one: ${TILES.map((t) => t.label).join(", ")}.`);
+    speak(`${t.hello} ${name}. ${t.choose}: ${TILES.map((x) => t[x.id]).join(", ")}.`, t.speech);
 
   return (
     <main className="screen">
       <header className="topbar">
-        <h1>Hello, {name}</h1>
+        <h1>{t.hello}, {name}</h1>
         <div>
-          <button onClick={readAloud}>🔊 Read to me</button>{" "}
+          <button onClick={readAloud}>🔊 {t.read}</button>{" "}
+          <button onClick={toggle}>🌐 {button}</button>{" "}
           <button onClick={toggleSize} aria-pressed={large}>
-            {large ? "A− Smaller text" : "A+ Bigger text"}
+            {large ? t.smaller : t.bigger}
           </button>
         </div>
       </header>
 
       <div className="tiles">
-        {TILES.map((t) => (
-          <button key={t.id} className="tile" style={{ background: t.color }} onClick={() => onOpen(t.id)}>
-            <span aria-hidden="true">{t.icon}</span>
-            {t.label}
+        {TILES.map((x) => (
+          <button key={x.id} className="tile" style={{ background: x.color }} onClick={() => onOpen(x.id)}>
+            <span aria-hidden="true">{x.icon}</span>
+            {t[x.id]}
           </button>
         ))}
       </div>
