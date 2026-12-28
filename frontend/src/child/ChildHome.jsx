@@ -5,6 +5,7 @@ const TILES = [
   { id: "audiobook", label: "Audiobooks", icon: "📖", color: "var(--audio)" },
   { id: "phonics", label: "Phonics Match", icon: "🔤", color: "var(--phonics)" },
   { id: "quiz", label: "Quiz", icon: "❓", color: "var(--quiz)" },
+  { id: "counting", label: "Count the Stars", icon: "🔢", color: "var(--quiz)" },
   { id: "rewards", label: "My Rewards", icon: "⭐", color: "var(--reward)" },
 ];
 
