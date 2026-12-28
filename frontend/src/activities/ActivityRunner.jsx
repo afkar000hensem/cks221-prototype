@@ -35,60 +35,69 @@ export default function ActivityRunner({ activity, onBack }) {
     setI(prev => prev + 1)
   }
 
+  const totalStars = results.reduce((total, result) => total + result.stars, 0)
+
   if (i >= session.questions.length) {
     return (
-      <div style={{ textAlign: 'center', fontSize: 24 }}>
-        <h1>
-          Stars: {results.reduce((s, r) => s + r.stars, 0)}
-          {' / '}
-          {results.length}
-        </h1>
-
-        <pre style={{ textAlign: 'left', fontSize: 14 }}>
-          {JSON.stringify(results, null, 2)}
-        </pre>
-
-        <button
-          style={{ fontSize: 24 }}
-          onClick={onBack}
-        >
-          Back
-        </button>
-      </div>
+      <main className="screen activity-screen">
+        <header className="activity-header">
+          <h1>{activity.title}</h1>
+        </header>
+        <section className="activity-result" aria-live="polite">
+          <h2>Well done!</h2>
+          <p>
+            You earned {totalStars}{' '}
+            {totalStars === 1 ? 'star' : 'stars'}
+            {' '}out of {results.length}.
+          </p>
+        </section>
+        <button onClick={onBack}>Back to activities</button>
+      </main>
     )
   }
 
   const q = session.questions[i]
 
   return (
-    <div style={{ textAlign: 'center', fontSize: 28 }}>
-
-      {q.passage && (
+    <main className="screen activity-screen">
+      <header className="activity-header">
+        <button onClick={onBack}>Back</button>
         <div>
-          <p>{q.passage}</p>
+          <h1>{activity.title}</h1>
+          <p className="activity-progress">
+            Question {i + 1} of {session.questions.length}
+          </p>
+        </div>
+      </header>
+      <section className="activity-content" aria-labelledby="activity-prompt">
+        {q.passage && (
+          <div className="activity-passage">
+            <p>{q.passage}</p>
+            <button className="activity-audio" onClick={() => listen(q.passage)}>
+              🔊 Listen to story
+            </button>
+          </div>
+        )}
 
-          <button onClick={() => listen(q.passage)}>
+        <h2 id="activity-prompt">{q.prompt}</h2>
+        {q.speak && (
+          <button className="activity-audio" onClick={() => listen(q.speak)}>
             🔊 Listen
           </button>
+        )}
+
+        <div className="activity-options">
+          {q.options.map(o => (
+            <button
+              className="activity-option"
+              key={o}
+              onClick={() => answer(o)}
+            >
+              {o}
+            </button>
+          ))}
         </div>
-      )}
-
-      <h2>{q.prompt}</h2>
-
-      {q.options.map(o => (
-        <button
-          key={o}
-          style={{
-            fontSize: 40,
-            margin: 12,
-            padding: 28
-          }}
-          onClick={() => answer(o)}
-        >
-          {o}
-        </button>
-      ))}
-
-    </div>
+      </section>
+    </main>
   )
 }

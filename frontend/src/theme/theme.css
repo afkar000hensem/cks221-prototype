@@ -44,3 +44,19 @@ button:active { transform: scale(0.97); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; margin-top: 2rem; }
 .tile { display: flex; align-items: center; gap: 1.25rem; min-height: 9rem; font-weight: 600; font-size: 1.4rem; text-align: left; }
 .tile span[aria-hidden] { font-size: 3.5rem; }
+.activity-screen { min-height: 100vh; }
+.activity-header { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+.activity-header h1 { flex: 1; }
+.activity-progress { margin: 0.25rem 0 0; }
+.activity-content, .activity-result {
+  margin-top: 2rem;
+  padding: 2rem;
+  text-align: center;
+  background: var(--card);
+  border: 3px solid var(--text);
+  border-radius: 20px;
+}
+.activity-passage { margin-bottom: 1.5rem; }
+.activity-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+button.activity-option { min-width: 7rem; min-height: 5rem; font-size: 2rem; }
+button.activity-audio { margin-top: 0.75rem; background: var(--audio); }
