@@ -1,98 +1,38 @@
-import React, { useState } from 'react';
-import { listActivities } from './activities/ActivityRegistry.js';
+import { useState } from 'react'
+import '@fontsource/lexend/400.css'
+import '@fontsource/lexend/600.css'
+import './theme/theme.css'
 
-const CHILD = 'sample-child';
+import ChildHome from './child/ChildHome.jsx'
+import ActivityRunner from './activities/ActivityRunner.jsx'
+import { getActivity } from './activities/ActivityRegistry.js'
 
-export default function App() {
+function App() {
+  const [openId, setOpenId] = useState(null)
 
-    const [session, setSession] = useState(null);
-    const [i, setI] = useState(0);
-    const [results, setResults] = useState([]);
+  if (openId) {
+    const activity = getActivity(openId)
 
-    const begin = a => {
-        setSession({ ...a.start(), api: a });
-        setI(0);
-        setResults([]);
-    };
-
-    const answer = chosen => {
-        const q = session.questions[i];
-
-        setResults([
-            ...results,
-            {
-                child: CHILD,
-                ...session.api.complete(q, chosen)
-            }
-        ]);
-
-        setI(i + 1);
-    };
-
-    if (!session) {
-        return (
-            <div style={{ textAlign: 'center', fontSize: 28 }}>
-                <h1>Choose an activity</h1>
-
-                {listActivities().map(a => (
-                    <button
-                        key={a.id}
-                        style={{
-                            fontSize: 28,
-                            margin: 8,
-                            padding: 24
-                        }}
-                        onClick={() => begin(a)}
-                    >
-                        {a.title}
-                    </button>
-                ))}
-            </div>
-        );
+    if (activity) {
+      return (
+        <ActivityRunner
+          activity={activity}
+          onBack={() => setOpenId(null)}
+        />
+      )
     }
-
-    if (i >= session.questions.length) {
-        return (
-            <div style={{ textAlign: 'center', fontSize: 24 }}>
-                <h1>
-                    Stars: {results.reduce((s, r) => s + r.stars, 0)}
-                    {' / '}
-                    {results.length}
-                </h1>
-
-                <pre style={{ textAlign: 'left', fontSize: 14 }}>
-                    {JSON.stringify(results, null, 2)}
-                </pre>
-
-                <button
-                    style={{ fontSize: 24 }}
-                    onClick={() => setSession(null)}
-                >
-                    Back
-                </button>
-            </div>
-        );
-    }
-
-    const q = session.questions[i];
 
     return (
-        <div style={{ textAlign: 'center', fontSize: 28 }}>
-            <h2>{q.prompt}</h2>
+      <main className="screen" style={{ textAlign: 'center' }}>
+        <h1>Coming soon: {openId}</h1>
+        <button onClick={() => setOpenId(null)}>
+          Back
+        </button>
+      </main>
+    )
+  }
 
-            {q.options.map(o => (
-                <button
-                    key={o}
-                    style={{
-                        fontSize: 40,
-                        margin: 12,
-                        padding: 28
-                    }}
-                    onClick={() => answer(o)}
-                >
-                    {o}
-                </button>
-            ))}
-        </div>
-    );
+  return <ChildHome name="Aina" onOpen={setOpenId} />
 }
+
+export default App
