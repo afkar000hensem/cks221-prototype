@@ -4,12 +4,15 @@ import '@fontsource/lexend/600.css'
 import './theme/theme.css'
 import './progress/progress.css'
 import ChildHome from './child/ChildHome.jsx'
+import ActivityRunner from './activities/ActivityRunner.jsx'
+import { getActivity } from './activities/ActivityRegistry.js'
 import PracticeDemo from './progress/PracticeDemo.jsx'
 import TeacherDashboard from './progress/TeacherDashboard.jsx'
 
 // Temporary hash routing. #teacher has no login until Person 2's auth is added.
 function App() {
   const [page, setPage] = useState(window.location.hash)
+  const [openId, setOpenId] = useState(null)
 
   useEffect(() => {
     const update = () => setPage(window.location.hash)
@@ -19,9 +22,23 @@ function App() {
 
   if (page === '#teacher') return <TeacherDashboard />
   if (page === '#practice') return <PracticeDemo />
-  return <ChildHome name="Aina" onOpen={(id) => {
-    if (id === 'phonics') window.location.hash = 'practice'
-  }} />
+
+  if (openId) {
+    const activity = getActivity(openId)
+
+    if (activity) {
+      return <ActivityRunner activity={activity} onBack={() => setOpenId(null)} />
+    }
+
+    return (
+      <main className="screen" style={{ textAlign: 'center' }}>
+        <h1>Coming soon: {openId}</h1>
+        <button onClick={() => setOpenId(null)}>Back</button>
+      </main>
+    )
+  }
+
+  return <ChildHome name="Aina" onOpen={setOpenId} />
 }
 
 export default App
