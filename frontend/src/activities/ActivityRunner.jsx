@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { saveResult } from '../sync/queue'
 
 function listen(text) {
     if (!('speechSynthesis' in window)) {
@@ -22,18 +23,17 @@ export default function ActivityRunner({ activity, onBack }) {
   const [results, setResults] = useState([])
 
   const answer = chosen => {
-    const q = session.questions[i]
+       const q = session.questions[i]
+       const result = {
+          ...activity.complete(q, chosen),
+          id: crypto.randomUUID(),
+          child: CHILD
+       }
 
-    setResults(prev => [
-      ...prev,
-      {
-        child: CHILD,
-        ...activity.complete(q, chosen)
-      }
-    ])
-
-    setI(prev => prev + 1)
-  }
+       saveResult(result)
+       setResults(prev => [...prev, result])
+       setI(prev => prev + 1)
+   }
 
   const totalStars = results.reduce((total, result) => total + result.stars, 0)
 
