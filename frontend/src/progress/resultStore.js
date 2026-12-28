@@ -1,5 +1,5 @@
-// Saves results on the device. Person 3's sync queue can send rows where synced is false.
-const DB = "dyslexilearn";
+// Keeps results on the device for the dashboard. Sending to the server is done by sync/queue.js.
+const DB = "dyslexilearn-progress"; // not the sync queue's database
 const STORE = "results";
 
 function open() {

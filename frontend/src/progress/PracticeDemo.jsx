@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import VisualFeedback from "./VisualFeedback.jsx";
 import { playSoundFeedback, prepareSound } from "./feedback.js";
 import { saveResultToIndexedDB } from "./resultStore.js";
+import { saveResult } from "../sync/queue.js";
 
 // One sample question until Person 1's activity engine is ready.
 export default function PracticeDemo() {
@@ -23,7 +24,8 @@ export default function PracticeDemo() {
     };
     setStars((s) => s + result.stars);
     try {
-      await saveResultToIndexedDB(result, "c1");
+      const row = await saveResultToIndexedDB(result, "c1");
+      await saveResult(row); // queued until the server accepts it
       setError("");
     } catch {
       setError("This answer was not saved. Check that browser storage is allowed.");
@@ -35,7 +37,7 @@ export default function PracticeDemo() {
       <h1>Which letter starts “ball”?</h1>
       <p>Stars: {stars}</p>
       <div className="choices">
-        {["b", "d"].map((c) => <button key={c} onClick={(e) => answer(c, e.timeStamp)}>{c}</button>)}
+        {["b", "d"].map((c) => <button key={c} disabled={correct === true} onClick={(e) => answer(c, e.timeStamp)}>{c}</button>)}
       </div>
       <VisualFeedback correct={correct} />
       {error && <p role="alert">{error}</p>}

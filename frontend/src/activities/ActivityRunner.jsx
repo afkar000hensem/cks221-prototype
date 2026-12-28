@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { saveResultToIndexedDB } from '../progress/resultStore.js'
+import { saveResult } from '../sync/queue.js'
 
 function listen(text) {
     if (!('speechSynthesis' in window)) {
@@ -14,7 +16,7 @@ function listen(text) {
     window.speechSynthesis.speak(voice);
 }
 
-const CHILD = 'sample-child'
+const CHILD = 'c1' // Aina, until there is a login
 
 export default function ActivityRunner({ activity, onBack }) {
   const [session] = useState(() => activity.start())
@@ -24,13 +26,10 @@ export default function ActivityRunner({ activity, onBack }) {
   const answer = chosen => {
     const q = session.questions[i]
 
-    setResults(prev => [
-      ...prev,
-      {
-        child: CHILD,
-        ...activity.complete(q, chosen)
-      }
-    ])
+    const result = activity.complete(q, chosen)
+
+    saveResultToIndexedDB(result, CHILD).then(saveResult).catch(console.error)
+    setResults(prev => [...prev, result])
 
     setI(prev => prev + 1)
   }

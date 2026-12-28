@@ -22,6 +22,7 @@ export default function TeacherDashboard() {
   return (
     <main className="screen">
       <h1>Teacher dashboard</h1>
+      <p>Demo data: totals include made-up sample results.</p>
       {error && <p role="alert">{error}</p>}
       <ClassOverview overview={classOverview(results, CHILDREN)} onSelect={setSelected} />
       {child
