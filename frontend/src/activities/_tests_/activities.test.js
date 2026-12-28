@@ -16,6 +16,8 @@ describe('activity engine', () => {
 
         expect(ids).toContain('phonics');
         expect(ids).toContain('quiz');
+        expect(ids).toContain('counting');
+        expect(ids).toContain('audiobook');
     });
 
 
@@ -87,6 +89,49 @@ describe('activity engine', () => {
         });
 
         expect(getActivity('tmp')).toBeTruthy();
+    });
+
+
+    // NEW AUDIOBOOK TESTS
+
+    it('audiobook contains a passage for every question', () => {
+        const questions = getActivity('audiobook').start().questions;
+
+        expect(questions.length).toBeGreaterThan(0);
+
+        questions.forEach(q => {
+            expect(q.passage).toBeTruthy();
+        });
+    });
+
+
+    it('audiobook gives one star for a correct answer', () => {
+        const activity = getActivity('audiobook');
+        const questions = activity.start().questions;
+
+        questions.forEach(q => {
+            expect(activity.complete(q, q.answer)).toMatchObject({
+                score: 1,
+                stars: 1,
+                errorType: null
+            });
+        });
+    });
+
+
+    it('audiobook returns listening error when the answer is wrong', () => {
+        const activity = getActivity('audiobook');
+        const questions = activity.start().questions;
+
+        questions.forEach(q => {
+            const wrongAnswer = q.options.find(option => option !== q.answer);
+
+            expect(activity.complete(q, wrongAnswer)).toMatchObject({
+                score: 0,
+                stars: 0,
+                errorType: 'listening'
+            });
+        });
     });
 
 });
