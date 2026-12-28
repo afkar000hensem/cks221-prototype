@@ -18,7 +18,7 @@ CREATE TABLE users (
     username VARCHAR(100) UNIQUE,
     password_hash TEXT,
     picture_sequence_hash TEXT,
-    created_at TIMESTAMPZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT check_user_authentication
         check (
