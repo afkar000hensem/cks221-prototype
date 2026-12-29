@@ -1,0 +1,12 @@
+.choices { display: flex; gap: 1.5rem; }
+.choices button { font-size: 3rem; min-width: 8rem; min-height: 8rem; }
+.feedback { display: flex; gap: 1rem; align-items: center; padding: 1rem; border: 3px solid var(--text); border-radius: 16px; font-weight: 600; }
+.feedback.right { background: var(--phonics); }
+.feedback.wrong { background: var(--quiz); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--card); }
+th, td { padding: 0.5rem 0.75rem; border-bottom: 2px solid var(--text); text-align: left; }
+@media (prefers-reduced-motion: no-preference) {
+  .feedback { animation: pop 150ms ease-out; }
+  @keyframes pop { from { transform: scale(0.95); } }
+}
