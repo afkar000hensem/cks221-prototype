@@ -185,6 +185,11 @@ app.get('/api/reports', requireRole('teacher'), async (req, res) => {
   res.json({ children: children.rows, results: results.rows });
 });
 
+app.get('/api/auth/children', async (req, res) => {
+  const { rows } = await db.query("SELECT id, name FROM users WHERE role = 'child' ORDER BY name");
+  res.json(rows);
+});
+
 manageRoutes(app, db, requireRole);
 
 app.listen(3000, () => {

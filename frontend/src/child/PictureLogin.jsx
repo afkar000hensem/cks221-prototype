@@ -1,8 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLanguage } from "./lang.jsx";
 
-// The sample child seeded in the database. Replace with a list from the API later
-const PROFILES = [{ id: "1e8bd501-97cb-4ef6-8c80-0fd0b83009f5", name: "Adam", face: "👦" }];
 const PICTURES = { cat: "🐱", dog: "🐶", sun: "☀️", ball: "⚽", fish: "🐟", star: "⭐" };
 // Used only by "npm run dev" when the server is not running
 const DEMO_SECRET = "cat,sun,ball";
@@ -13,6 +11,14 @@ export default function PictureLogin({ onLogin }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const { t, toggle, button } = useLanguage();
+  const [profiles, setProfiles] = useState([]);
+
+  useEffect(() => {
+    fetch("/api/auth/children")
+      .then((res) => res.json())
+      .then(setProfiles)
+      .catch(() => setProfiles([]));
+}, []);
 
   async function login(pictures) {
     try {
@@ -60,6 +66,7 @@ export default function PictureLogin({ onLogin }) {
         <h1>{child ? t.tap : t.who}</h1>
         <div>
           <button onClick={toggle}>🌐 {button}</button>{" "}
+          <a className="link-button" href="/login">Teacher / Admin</a>{" "}
           {child && <button onClick={back} disabled={busy}>⬅ {t.back}</button>}
         </div>
       </header>
@@ -70,9 +77,9 @@ export default function PictureLogin({ onLogin }) {
       )}
       <div className="tiles">
         {!child
-          ? PROFILES.map((p) => (
+          ? profiles.map((p) => (
               <button key={p.id} className="tile" onClick={() => setChild(p)}>
-                <span aria-hidden="true">{p.face}</span>
+                <span aria-hidden="true">👦</span>
                 {p.name}
               </button>
             ))

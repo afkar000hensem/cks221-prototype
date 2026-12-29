@@ -56,7 +56,13 @@ function App() {
     )
   }
 
-  return <ChildHome name={child.name} onOpen={setOpenId} />
+  return (
+    <ChildHome
+      name={child.name}
+      onOpen={setOpenId}
+      onLogout={() => { localStorage.removeItem('token'); setChild(null) }}
+    />
+  )
 }
 
 export default App
