@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import StaffHeader from './StaffHeader.jsx'
 
 async function api(path, method = 'GET', body) {
   const res = await fetch(`/api/admin/${path}`, {
@@ -83,15 +84,15 @@ export default function AdminPanel() {
   }
 
   return (
-    <main className="screen">
-      <h1>Admin</h1>
+    <main className="staff">
+      <StaffHeader title="Admin panel" />
       {['Users', 'Classes', 'Content'].map((t) => (
         <button key={t} aria-pressed={tab === t} onClick={() => { setTab(t); setMessage('') }}>{t}</button>
       ))}
       <p role="alert">{message}</p>
 
       {tab === 'Users' && (
-        <>
+        <div className="card">
           <Form button="Add user" onSave={(f) => run('users', 'POST', { ...f, role, pictures: list(f.pictures || '') })}>
             <select value={role} onChange={(e) => setRole(e.target.value)}>
               <option value="child">Child</option>
@@ -116,11 +117,11 @@ export default function AdminPanel() {
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
 
       {tab === 'Classes' && (
-        <>
+        <div className="card">
           <Form button="Add class" onSave={(f) => run('classes', 'POST', f)}>
             <input name="name" placeholder="Class name" required />
             <select name="teacherId" required>
@@ -146,11 +147,11 @@ export default function AdminPanel() {
               </Form>
             </section>
           ))}
-        </>
+        </div>
       )}
 
       {tab === 'Content' && (
-        <>
+        <div className="card">
           <Form button="Add question" onSave={(f) => run('content', 'POST', { ...f, options: list(f.options), answer: f.answer.trim() })}>
             <select name="activityId" required>
               {content.activities.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
@@ -172,7 +173,7 @@ export default function AdminPanel() {
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </main>
   )

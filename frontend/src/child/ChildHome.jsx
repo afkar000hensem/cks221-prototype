@@ -19,7 +19,7 @@ function speak(text, lang) {
   window.speechSynthesis.speak(voice);
 }
 
-export default function ChildHome({ name, onOpen }) {
+export default function ChildHome({ name, onOpen, onLogout }) {
   const [large, setLarge] = useState(() => document.documentElement.dataset.text === "large");
   const { t, toggle, button } = useLanguage();
 
@@ -41,6 +41,7 @@ export default function ChildHome({ name, onOpen }) {
           <button onClick={toggleSize} aria-pressed={large}>
             {large ? t.smaller : t.bigger}
           </button>
+          {" "}<button onClick={onLogout}>🚪 Log out</button>
         </div>
       </header>
 
