@@ -5,6 +5,7 @@ import express from 'express';
 import pg from 'pg';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { rateLimit } from 'express-rate-limit';
 
 const app = express();
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
@@ -14,7 +15,15 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use(express.json());
-app.post('/api/auth/picture-login', async (req, res) => {
+
+const loginLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  message: { error: 'Too many attempts. Try again later.' },
+});
+
+app.post('/api/auth/picture-login', loginLimit, async (req, res) => {
   const { childId, pictures } = req.body ?? {};
   if (!childId || !Array.isArray(pictures)) return res.status(400).json({ error: 'Missing details' });
 
@@ -44,7 +53,7 @@ app.get('/api/teacher/classes', requireRole('teacher'), async (req, res) => {
   res.json(rows);
 });
 
-app.post('/api/auth/login', async (req, res) => {
+app.post('/api/auth/login', loginLimit, async (req, res) => {
   const { username, password } = req.body ?? {};
   if (!username || !password) return res.status(400).json({ error: 'Missing details' });
 
@@ -104,6 +113,55 @@ app.post('/api/results', requireRole('child'), async (req, res) => {
     res.status(500).json({ error: 'Could not save results' });
   } finally {
     client.release();
+  }
+});
+
+app.get('/api/teacher/results', requireRole('teacher'), async (req, res) => {
+  const { rows } = await db.query(
+    `SELECT u.name AS child, a.title AS activity, t.score, t.stars, t.completed_at
+     FROM activity_attempts t
+     JOIN users u ON u.id = t.child_id
+     JOIN activities a ON a.id = t.activity_id
+     JOIN class_students s ON s.child_id = t.child_id
+     JOIN classes c ON c.id = s.class_id
+     WHERE c.teacher_id = $1
+     ORDER BY t.completed_at DESC`,
+    [req.user.sub]
+  );
+  res.json(rows);
+});
+
+app.get('/api/admin/users', requireRole('admin'), async (req, res) => {
+  // Never send the password or picture hashes back
+  const { rows } = await db.query('SELECT id, name, role, username, created_at FROM users ORDER BY role, name');
+  res.json(rows);
+});
+
+app.post('/api/admin/users', requireRole('admin'), async (req, res) => {
+  const { role, name, username, password, pictures } = req.body ?? {};
+  const isChild = role === 'child';
+
+  if (!['child', 'teacher', 'admin'].includes(role) || !name) {
+    return res.status(400).json({ error: 'Name and a valid role are required' });
+  }
+  if (isChild && (!Array.isArray(pictures) || pictures.length !== 3)) {
+    return res.status(400).json({ error: 'A child needs 3 pictures' });
+  }
+  if (!isChild && (!username || !password || password.length < 8)) {
+    return res.status(400).json({ error: 'Username and a password of 8+ characters are required' });
+  }
+
+  const hash = await bcrypt.hash(isChild ? pictures.join(',') : password, 10);
+  try {
+    const { rows } = await db.query(
+      `INSERT INTO users (role, name, username, password_hash, picture_sequence_hash)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id, name, role`,
+      [role, name, isChild ? null : username, isChild ? null : hash, isChild ? hash : null]
+    );
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    if (err.code === '23505') return res.status(409).json({ error: 'Username already taken' });
+    throw err;
   }
 });
 

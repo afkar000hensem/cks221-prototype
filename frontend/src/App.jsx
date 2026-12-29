@@ -8,6 +8,7 @@ import LoginPage from './LoginPage.jsx'
 import ChildLogin from './child/PictureLogin.jsx'
 import ActivityRunner from './activities/ActivityRunner.jsx'
 import { getActivity } from './activities/ActivityRegistry.js'
+import AdminUsers from './AdminUsers.jsx'
 import PracticeDemo from './progress/PracticeDemo.jsx'
 import TeacherDashboard from './progress/TeacherDashboard.jsx'
 
@@ -25,6 +26,10 @@ function App() {
 
   if (window.location.pathname === '/login') {
     return <LoginPage />
+  }
+
+  if (window.location.pathname === '/admin') {
+    return <AdminUsers />
   }
 
   if (!child) {
