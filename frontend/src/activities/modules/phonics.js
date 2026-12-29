@@ -1,6 +1,6 @@
 export default {
     id: 'phonics',
-    title: 'Match the Sound',
+    title: 'Phonics Match',
 
     questions: [
         {

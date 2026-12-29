@@ -4,11 +4,22 @@ import '@fontsource/lexend/600.css'
 import './theme/theme.css'
 
 import ChildHome from './child/ChildHome.jsx'
+import LoginPage from './LoginPage.jsx'
+import ChildLogin from './ChildLogin.jsx'
 import ActivityRunner from './activities/ActivityRunner.jsx'
 import { getActivity } from './activities/ActivityRegistry.js'
 
 function App() {
   const [openId, setOpenId] = useState(null)
+  const [child, setChild] = useState(null)
+
+  if (window.location.pathname === '/login') {
+    return <LoginPage />
+  }
+
+  if (!child) {
+    return <ChildLogin onLogin={setChild} />
+  }
 
   if (openId) {
     const activity = getActivity(openId)
@@ -32,7 +43,7 @@ function App() {
     )
   }
 
-  return <ChildHome name="Aina" onOpen={setOpenId} />
+  return <ChildHome name={child.name} onOpen={setOpenId} />
 }
 
 export default App
