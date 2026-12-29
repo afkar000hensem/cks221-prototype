@@ -2,19 +2,21 @@ import { useEffect, useState } from "react";
 import ClassOverview from "./ClassOverview.jsx";
 import IndividualReport from "./IndividualReport.jsx";
 import { classOverview, individualReport } from "./logic.js";
-import { getResults } from "./resultStore.js";
-import { CHILDREN, SAMPLE_RESULTS } from "./sampleData.js";
 
 // Reads sample data plus this device's results. Replace with the /api/reports routes later.
 export default function TeacherDashboard() {
-  const [results, setResults] = useState(SAMPLE_RESULTS);
+  const [results, setResults] = useState([]);
+  const [CHILDREN, setChildren] = useState([]);
   const [selected, setSelected] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getResults()
-      .then((saved) => setResults([...SAMPLE_RESULTS, ...saved]))
-      .catch(() => setError("Saved results could not be read. Showing sample data only."));
+    fetch("/api/reports", {
+      headers: { Authorization: `Bearer ${sessionStorage.getItem("token")}` },
+    })
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((data) => { setChildren(data.children); setResults(data.results); })
+      .catch(() => setError("Could not load results. Log in as a teacher at /login."));
   }, []);
 
   const child = CHILDREN.find((c) => c.id === selected);
@@ -22,7 +24,6 @@ export default function TeacherDashboard() {
   return (
     <main className="screen">
       <h1>Teacher dashboard</h1>
-      <p>Demo data: totals include made-up sample results.</p>
       {error && <p role="alert">{error}</p>}
       <ClassOverview overview={classOverview(results, CHILDREN)} onSelect={setSelected} />
       {child
