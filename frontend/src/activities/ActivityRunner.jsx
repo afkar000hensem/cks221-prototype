@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { playSound } from '../effects/sounds.js'
 import { saveResult } from '../sync/queue'
+import { saveResultToIndexedDB } from '../progress/resultStore.js'
 
 function listen(text) {
     if (!('speechSynthesis' in window)) {
@@ -17,6 +18,7 @@ function listen(text) {
     window.speechSynthesis.speak(voice);
 }
 
+const DASHBOARD_CHILD = 'c1' // Aina, until the dashboard uses the logged-in child
 
 export default function ActivityRunner({ activity, onBack }) {
   const [session] = useState(() => activity.start())
@@ -28,6 +30,9 @@ export default function ActivityRunner({ activity, onBack }) {
     const r = activity.complete(q, chosen)
 
     playSound(r.stars ? 'correct' : 'wrong')
+
+    // Local copy for the teacher dashboard
+    saveResultToIndexedDB(r, DASHBOARD_CHILD).catch(console.error)
 
     const next = [...results, { prompt: q.prompt, chosen, ...r }]
 
