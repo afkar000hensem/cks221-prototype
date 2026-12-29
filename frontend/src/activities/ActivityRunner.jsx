@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { playSound } from '../effects/sounds.js'
 import { saveResult } from '../sync/queue'
 
 function listen(text) {
@@ -11,6 +12,7 @@ function listen(text) {
     const voice = new SpeechSynthesisUtterance(text);
     voice.lang = 'en-US';
     voice.rate = 0.85;
+    voice.volume = 0.6;
 
     window.speechSynthesis.speak(voice);
 }
@@ -23,7 +25,11 @@ export default function ActivityRunner({ activity, onBack }) {
 
   const answer = chosen => {
     const q = session.questions[i]
-    const next = [...results, { prompt: q.prompt, chosen, ...activity.complete(q, chosen) }]
+    const r = activity.complete(q, chosen)
+
+    playSound(r.stars ? 'correct' : 'wrong')
+
+    const next = [...results, { prompt: q.prompt, chosen, ...r }]
 
     setResults(next)
     setI(i + 1)
@@ -93,6 +99,7 @@ export default function ActivityRunner({ activity, onBack }) {
           {q.options.map(o => (
             <button
               className="activity-option"
+              data-silent="true"
               key={o}
               onClick={() => answer(o)}
             >
