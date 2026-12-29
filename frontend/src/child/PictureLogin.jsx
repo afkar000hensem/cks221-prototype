@@ -1,0 +1,88 @@
+import { useState } from "react";
+import { useLanguage } from "./lang.jsx";
+
+// The sample child seeded in the database. Replace with a list from the API later
+const PROFILES = [{ id: "1e8bd501-97cb-4ef6-8c80-0fd0b83009f5", name: "Adam", face: "👦" }];
+const PICTURES = { cat: "🐱", dog: "🐶", sun: "☀️", ball: "⚽", fish: "🐟", star: "⭐" };
+// Used only by "npm run dev" when the server is not running
+const DEMO_SECRET = "cat,sun,ball";
+
+export default function PictureLogin({ onLogin }) {
+  const [child, setChild] = useState(null);
+  const [picked, setPicked] = useState([]);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const { t, toggle, button } = useLanguage();
+
+  async function login(pictures) {
+    try {
+      const res = await fetch("/api/auth/picture-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ childId: child.id, pictures }),
+      });
+      if (res.status >= 500) throw new Error("server down");
+      const data = await res.json();
+      if (res.ok) {
+        localStorage.setItem("token", data.token);
+        return onLogin(data);
+      }
+      setMessage(res.status === 401 ? "wrong" : data.error);
+    } catch {
+      if (import.meta.env.DEV && pictures.join(",") === DEMO_SECRET) {
+        return onLogin({ name: child.name, role: "child" });
+      }
+      setMessage(import.meta.env.DEV ? "wrong" : "offline");
+    }
+    setPicked([]);
+    setBusy(false);
+  }
+
+  function choose(id) {
+    const next = [...picked, id];
+    setPicked(next);
+    setMessage("");
+    if (next.length === 3) {
+      setBusy(true);
+      login(next);
+    }
+  }
+
+  function back() {
+    setChild(null);
+    setPicked([]);
+    setMessage("");
+  }
+
+  return (
+    <main className="screen">
+      <header className="topbar">
+        <h1>{child ? t.tap : t.who}</h1>
+        <div>
+          <button onClick={toggle}>🌐 {button}</button>{" "}
+          {child && <button onClick={back} disabled={busy}>⬅ {t.back}</button>}
+        </div>
+      </header>
+      {child && (
+        <p role="status">
+          {message ? `🙂 ${t[message] ?? message}` : `${picked.length} ${t.picked}`}
+        </p>
+      )}
+      <div className="tiles">
+        {!child
+          ? PROFILES.map((p) => (
+              <button key={p.id} className="tile" onClick={() => setChild(p)}>
+                <span aria-hidden="true">{p.face}</span>
+                {p.name}
+              </button>
+            ))
+          : Object.entries(PICTURES).map(([id, icon]) => (
+              <button key={id} className="tile" disabled={busy} onClick={() => choose(id)}>
+                <span aria-hidden="true">{icon}</span>
+                {t[id]}
+              </button>
+            ))}
+      </div>
+    </main>
+  );
+}
