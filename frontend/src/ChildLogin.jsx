@@ -21,7 +21,7 @@ export default function ChildLogin({ onLogin }) {
       })
       const data = await res.json()
       if (res.ok) {
-        sessionStorage.setItem('token', data.token)
+        localStorage.setItem('token', data.token)
         return onLogin(data)
       }
       setMessage(data.error)
