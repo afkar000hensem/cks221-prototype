@@ -16,6 +16,7 @@ export default function LoginPage() {
       const data = await res.json();
       if (!res.ok) return setMessage(data.error);
       sessionStorage.setItem('token', data.token);
+      window.location.assign(data.role === 'admin' ? '/admin' : '/#teacher');
       setMessage(`Welcome, ${data.name} (${data.role})`);
     } catch {
       setMessage('Cannot reach the server');

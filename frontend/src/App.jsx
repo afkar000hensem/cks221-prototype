@@ -32,6 +32,8 @@ function App() {
     return <AdminUsers />
   }
 
+  if (page === '#teacher') return <TeacherDashboard />
+
   if (!child) {
     return <ChildLogin onLogin={setChild} />
   }

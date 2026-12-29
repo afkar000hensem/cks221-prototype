@@ -165,6 +165,25 @@ app.post('/api/admin/users', requireRole('admin'), async (req, res) => {
   }
 });
 
+app.get('/api/reports', requireRole('teacher'), async (req, res) => {
+  const inClass = `SELECT s.child_id FROM class_students s
+                   JOIN classes c ON c.id = s.class_id WHERE c.teacher_id = $1`;
+
+  const children = await db.query(
+    `SELECT id, name FROM users WHERE id IN (${inClass}) ORDER BY name`, [req.user.sub]);
+
+  const results = await db.query(
+    `SELECT x.id, t.child_id AS child, a.title AS activity,
+            x.is_correct::int AS score, x.is_correct::int AS stars,
+            x.error_type AS "errorType", t.completed_at AS time
+     FROM attempt_answers x
+     JOIN activity_attempts t ON t.id = x.attempt_id
+     JOIN activities a ON a.id = t.activity_id
+     WHERE t.child_id IN (${inClass})`, [req.user.sub]);
+
+  res.json({ children: children.rows, results: results.rows });
+});
+
 app.listen(3000, () => {
     console.log('API on http://localhost:3000');
 });
