@@ -1,6 +1,7 @@
 // Placeholder from Person 1.
 // Person 2 will develop the actual backend.
 
+import { manageRoutes } from './manage.js';
 import express from 'express';
 import pg from 'pg';
 import bcrypt from 'bcrypt';
@@ -86,14 +87,14 @@ app.post('/api/results', requireRole('child'), async (req, res) => {
         return answer ? [{ q, chosen: answer.chosen, correct: answer.chosen === q.correct_answer }] : [];
       });
       const right = marked.filter((m) => m.correct).length;
-
+      if (marked.length === 0) continue;
       const { rows } = await client.query(
         `INSERT INTO activity_attempts
            (child_id, activity_id, client_submission_id, score, stars, status, completed_at, received_at)
          VALUES ($1, $2, $3, $4, $5, 'completed', $6, now())
          ON CONFLICT (client_submission_id) DO NOTHING RETURNING id`,
         [req.user.sub, questions[0].activity_id, item.id,
-         (100 * right) / questions.length, Math.round((5 * right) / questions.length), item.time]);
+         (100 * right) / marked.length, Math.round((5 * right) / marked.length), item.time]);
       if (!rows[0]) continue; // already saved earlier
 
       for (const m of marked) {
@@ -183,6 +184,8 @@ app.get('/api/reports', requireRole('teacher'), async (req, res) => {
 
   res.json({ children: children.rows, results: results.rows });
 });
+
+manageRoutes(app, db, requireRole);
 
 app.listen(3000, () => {
     console.log('API on http://localhost:3000');
