@@ -1,0 +1,25 @@
+button {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+button:hover {
+  transform: scale(1.12) rotate(-1deg);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  position: relative;
+  z-index: 2;                 /* so the bigger button sits above its neighbours */
+}
+button:active { transform: scale(0.95); }   /* squishes when pressed */
+button:focus-visible {                      /* keyboard users get the effect too */
+  outline: 4px solid #ffb703;
+  outline-offset: 4px;
+  transform: scale(1.08);
+}
+
+/* Tablets have no hover, so don't leave buttons stuck big after a tap */
+@media (hover: none) {
+  button:hover { transform: none; box-shadow: none; }
+}
+/* Respect children who are sensitive to motion */
+@media (prefers-reduced-motion: reduce) {
+  button, button:hover, button:active { transition: none; transform: none; }
+}

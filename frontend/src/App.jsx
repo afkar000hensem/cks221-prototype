@@ -4,6 +4,8 @@ import '@fontsource/lexend/600.css'
 import './theme/theme.css'
 import './progress/progress.css'
 import ChildHome from './child/ChildHome.jsx'
+import LoginPage from './LoginPage.jsx'
+import ChildLogin from './ChildLogin.jsx'
 import ActivityRunner from './activities/ActivityRunner.jsx'
 import { getActivity } from './activities/ActivityRegistry.js'
 import PracticeDemo from './progress/PracticeDemo.jsx'
@@ -13,12 +15,21 @@ import TeacherDashboard from './progress/TeacherDashboard.jsx'
 function App() {
   const [page, setPage] = useState(window.location.hash)
   const [openId, setOpenId] = useState(null)
+  const [child, setChild] = useState(null)
 
   useEffect(() => {
     const update = () => setPage(window.location.hash)
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
   }, [])
+
+  if (window.location.pathname === '/login') {
+    return <LoginPage />
+  }
+
+  if (!child) {
+    return <ChildLogin onLogin={setChild} />
+  }
 
   if (page === '#teacher') return <TeacherDashboard />
   if (page === '#practice') return <PracticeDemo />
@@ -38,7 +49,7 @@ function App() {
     )
   }
 
-  return <ChildHome name="Aina" onOpen={setOpenId} />
+  return <ChildHome name={child.name} onOpen={setOpenId} />
 }
 
 export default App

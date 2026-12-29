@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { playSound } from '../effects/sounds.js'
+import { saveResult } from '../sync/queue'
 import { saveResultToIndexedDB } from '../progress/resultStore.js'
-import { saveResult } from '../sync/queue.js'
 
 function listen(text) {
     if (!('speechSynthesis' in window)) {
@@ -12,11 +13,12 @@ function listen(text) {
     const voice = new SpeechSynthesisUtterance(text);
     voice.lang = 'en-US';
     voice.rate = 0.85;
+    voice.volume = 0.6;
 
     window.speechSynthesis.speak(voice);
 }
 
-const CHILD = 'c1' // Aina, until there is a login
+const DASHBOARD_CHILD = 'c1' // Aina, until the dashboard uses the logged-in child
 
 export default function ActivityRunner({ activity, onBack }) {
   const [session] = useState(() => activity.start())
@@ -25,13 +27,26 @@ export default function ActivityRunner({ activity, onBack }) {
 
   const answer = chosen => {
     const q = session.questions[i]
+    const r = activity.complete(q, chosen)
 
-    const result = activity.complete(q, chosen)
+    playSound(r.stars ? 'correct' : 'wrong')
 
-    saveResultToIndexedDB(result, CHILD).then(saveResult).catch(console.error)
-    setResults(prev => [...prev, result])
+    // Local copy for the teacher dashboard
+    saveResultToIndexedDB(r, DASHBOARD_CHILD).catch(console.error)
 
-    setI(prev => prev + 1)
+    const next = [...results, { prompt: q.prompt, chosen, ...r }]
+
+    setResults(next)
+    setI(i + 1)
+
+    if (next.length === session.questions.length) {
+      saveResult({
+        id: crypto.randomUUID(),
+        activity: activity.id,
+        time: new Date().toISOString(),
+        answers: next.map(({ prompt, chosen }) => ({ prompt, chosen })),
+      })
+    }
   }
 
   const totalStars = results.reduce((total, result) => total + result.stars, 0)
@@ -89,6 +104,7 @@ export default function ActivityRunner({ activity, onBack }) {
           {q.options.map(o => (
             <button
               className="activity-option"
+              data-silent="true"
               key={o}
               onClick={() => answer(o)}
             >
