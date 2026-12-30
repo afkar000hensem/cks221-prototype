@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const TEXT = {
   en: {
@@ -10,6 +10,28 @@ const TEXT = {
     audiobook: "Audiobooks", phonics: "Phonics Match", quiz: "Quiz", rewards: "My Rewards", counting: "Count the Stars",
     cat: "cat", fish: "fish", apple: "apple", ball: "ball", car: "car", star: "star", dog: "dog", sun: "sun",
     wrong: "Let’s try again", offline: "Cannot reach the server",
+
+    logout: "Log out", staffLink: "Teacher / Admin", goBack: "Go back",
+    loginTitle: "Teacher / Admin Login", username: "Username", password: "Password", login: "Log in",
+    teacherGreeting: (name) => `Hello Teacher ${name}! Welcome to your Dashboard!`,
+    adminGreeting: (name) => `Hello Admin ${name}! Welcome to your Panel!`,
+    reports: "Individual reports", loadError: "Could not load results. Log in as a teacher.",
+    overview: "Class overview", common: "Most common mistake", none: "none yet",
+    child: "Child", teacher: "Teacher", admin: "Admin", answers: "Answers", correct: "Correct", stars: "Stars",
+    summary: (a, c, s) => `${a} answers, ${c}% correct, ${s} stars`,
+    reportOf: (name) => `${name}’s report`, activities: "Activities", mistakes: "Mistakes",
+    noMistakes: "No mistakes recorded.", practice: "(needs practice)",
+    activityLine: (c, n) => `${c}% of ${n} correct`,
+    times: (n) => `${n} ${n === 1 ? "time" : "times"}`,
+    users: "Users", classes: "Classes", content: "Content",
+    addUser: "Add user", addClass: "Add class", addChild: "Add child", addQuestion: "Add question",
+    edit: "Edit", delete: "Delete", rename: "Rename", deleteClass: "Delete class", remove: "Remove",
+    name: "Name", className: "Class name", question: "Question", options: "Options: b,d",
+    answer: "Correct answer", errorType: "Error type", passwordHint: "Password (8+)",
+    newPassword: "New password (leave empty to keep)", editOptions: "Options, separated by commas",
+    saved: "Saved", adminLogin: "Please log in as admin at /login",
+    confirmDelete: (x) => `Delete ${x}?`,
+    fromClass: (x) => `${x} from this class`,
   },
   ms: {
     speech: "ms-MY",
@@ -20,18 +42,58 @@ const TEXT = {
     audiobook: "Buku Audio", phonics: "Padan Bunyi", quiz: "Kuiz", rewards: "Ganjaran Saya", counting: "Kira Bintang",
     cat: "kucing", fish: "ikan", apple: "epal", ball: "bola", car: "kereta", star: "bintang", dog: "anjing", sun: "matahari",
     wrong: "Jom cuba lagi", offline: "Server tidak dapat dihubungi",
+
+    logout: "Log keluar", staffLink: "Guru / Pentadbir", goBack: "Kembali",
+    loginTitle: "Log Masuk Guru / Pentadbir", username: "Nama pengguna", password: "Kata laluan", login: "Log masuk",
+    teacherGreeting: (name) => `Hai Cikgu ${name}! Selamat datang ke papan pemuka anda!`,
+    adminGreeting: (name) => `Hai Pentadbir ${name}! Selamat datang ke panel anda!`,
+    reports: "Laporan individu", loadError: "Keputusan tidak dapat dimuatkan. Sila log masuk sebagai guru.",
+    overview: "Ringkasan kelas", common: "Kesilapan paling kerap", none: "tiada lagi",
+    child: "Kanak-kanak", teacher: "Guru", admin: "Pentadbir", answers: "Jawapan", correct: "Betul", stars: "Bintang",
+    summary: (a, c, s) => `${a} jawapan, ${c}% betul, ${s} bintang`,
+    reportOf: (name) => `Laporan ${name}`, activities: "Aktiviti", mistakes: "Kesilapan",
+    noMistakes: "Tiada kesilapan direkodkan.", practice: "(perlu latihan)",
+    activityLine: (c, n) => `${c}% daripada ${n} betul`,
+    times: (n) => `${n} kali`,
+    users: "Pengguna", classes: "Kelas", content: "Kandungan",
+    addUser: "Tambah pengguna", addClass: "Tambah kelas", addChild: "Tambah kanak-kanak", addQuestion: "Tambah soalan",
+    edit: "Sunting", delete: "Padam", rename: "Tukar nama", deleteClass: "Padam kelas", remove: "Keluarkan",
+    name: "Nama", className: "Nama kelas", question: "Soalan", options: "Pilihan: b,d",
+    answer: "Jawapan betul", errorType: "Jenis kesilapan", passwordHint: "Kata laluan (8+)",
+    newPassword: "Kata laluan baharu (biarkan kosong untuk kekal)", editOptions: "Pilihan, dipisahkan dengan koma",
+    saved: "Disimpan", adminLogin: "Sila log masuk sebagai pentadbir di /login",
+    confirmDelete: (x) => `Padam ${x}?`,
+    fromClass: (x) => `${x} daripada kelas ini`,
+
+    // Error types
+    "b/d mix-up": "keliru b/d", "p/q mix-up": "keliru p/q", "m/w mix-up": "keliru m/w",
+    abc: "abjad", colour: "warna", shape: "bentuk", rhyme: "rima", listening: "mendengar",
+
+    // Messages sent by the server
+    "Wrong username or password": "Nama pengguna atau kata laluan salah",
+    "Too many attempts. Try again later.": "Terlalu banyak cubaan. Cuba lagi nanti.",
+    "Access denied": "Akses ditolak", "Please log in": "Sila log masuk",
+    "Username already taken": "Nama pengguna sudah digunakan",
+    "Cannot delete: it still has classes or results": "Tidak boleh dipadam: masih ada kelas atau keputusan",
+    "You cannot delete yourself": "Anda tidak boleh memadam akaun sendiri",
+    "That already exists": "Sudah wujud",
+    "Password needs 8+ characters": "Kata laluan perlu 8 aksara atau lebih",
   },
 };
 
-// The choice is remembered on the device, so every child screen shares it
+// One shared choice: every component that uses it updates together
+const listeners = new Set();
+const read = () => (localStorage.getItem("lang") === "ms" ? "ms" : "en");
+function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+function toggle() {
+  localStorage.setItem("lang", read() === "en" ? "ms" : "en");
+  listeners.forEach((listener) => listener());
+}
+
 export function useLanguage() {
-  const [lang, setLang] = useState(() => localStorage.getItem("lang") === "ms" ? "ms" : "en");
-
-  function toggle() {
-    const next = lang === "en" ? "ms" : "en";
-    localStorage.setItem("lang", next);
-    setLang(next);
-  }
-
+  const lang = useSyncExternalStore(subscribe, read);
   return { t: TEXT[lang], toggle, button: lang === "en" ? "Bahasa Melayu" : "English" };
 }

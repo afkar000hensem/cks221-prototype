@@ -41,7 +41,7 @@ export default function ChildHome({ name, onOpen, onLogout }) {
           <button onClick={toggleSize} aria-pressed={large}>
             {large ? t.smaller : t.bigger}
           </button>
-          {" "}<button onClick={onLogout}>🚪 Log out</button>
+          {" "}<button onClick={onLogout}>🚪 {t.logout}</button>
         </div>
       </header>
 
