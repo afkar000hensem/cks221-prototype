@@ -1,30 +1,30 @@
-import Dexie from 'dexie';
+﻿import Dexie from 'dexie';
 
 const db = new Dexie('dyslexilearn');
 db.version(1).stores({ queue: 'id' });
 
-// Save a result on the device first, then try to send it
 export async function saveResult(result) {
-  await db.table('queue').put(result);
+  // Remember which child's login this result belongs to
+  await db.table('queue').put({ ...result, token: localStorage.getItem('token') });
   await syncResults();
 }
 
-// Send everything waiting; delete only if the server accepts it
 export async function syncResults() {
   const items = await db.table('queue').toArray();
-  if (items.length === 0) return;
-  try {
-    const res = await fetch('/api/results', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${localStorage.getItem('token')}`,
-      },
-      body: JSON.stringify(items),
-    });
-    if (res.ok) await db.table('queue').bulkDelete(items.map((r) => r.id));
-  } catch {
-    // Offline: keep the results and try again later
+  for (const { token, ...result } of items) {
+    try {
+      const res = await fetch('/api/results', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify([result]),
+      });
+      if (res.ok) await db.table('queue').delete(result.id);
+    } catch {
+      // Offline: keep the result and try again later
+    }
   }
 }
 
