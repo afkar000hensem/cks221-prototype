@@ -3,12 +3,14 @@ import ClassOverview from "./ClassOverview.jsx";
 import IndividualReport from "./IndividualReport.jsx";
 import StaffHeader from "../StaffHeader.jsx";
 import { classOverview, individualReport } from "./logic.js";
+import { useLanguage } from "../child/lang.jsx";
 
 export default function TeacherDashboard() {
   const [results, setResults] = useState([]);
   const [children, setChildren] = useState([]);
   const [selected, setSelected] = useState(null);
   const [error, setError] = useState("");
+  const { t } = useLanguage();
 
   useEffect(() => {
     fetch("/api/reports", {
@@ -16,7 +18,7 @@ export default function TeacherDashboard() {
     })
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data) => { setChildren(data.children); setResults(data.results); })
-      .catch(() => setError("Could not load results. Log in as a teacher."));
+      .catch(() => setError("loadError"));
   }, []);
 
   const child = children.find((c) => c.id === selected);
@@ -25,11 +27,11 @@ export default function TeacherDashboard() {
 
   return (
     <main className="staff">
-      <StaffHeader title="Teacher dashboard" />
-      <p role="alert">{error}</p>
+      <StaffHeader />
+      <p role="alert">{t[error]}</p>
 
       <section className="card">
-        <h2>Individual reports</h2>
+        <h2>{t.reports}</h2>
         {children.map((c) => (
           <button key={c.id} aria-expanded={selected === c.id} onClick={() => toggle(c.id)}>
             {c.name} {selected === c.id ? "▲" : "▼"}

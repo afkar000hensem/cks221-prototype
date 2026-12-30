@@ -1,21 +1,25 @@
+import { useLanguage } from "../child/lang.jsx";
+
 export default function IndividualReport({ report, name }) {
+  const { t } = useLanguage();
+
   return (
     <section>
-      <h2>{name}’s report</h2>
-      <p>{report.answered} answers, {report.correct}% correct, {report.stars} stars</p>
-      <h3>Activities</h3>
+      <h2>{t.reportOf(name)}</h2>
+      <p>{t.summary(report.answered, report.correct, report.stars)}</p>
+      <h3>{t.activities}</h3>
       <ul>
         {report.activities.map((a) => (
-          <li key={a.activity}>{a.activity}: {a.correct}% of {a.answered} correct</li>
+          <li key={a.activity}>{t[a.activity] ?? a.activity}: {t.activityLine(a.correct, a.answered)}</li>
         ))}
       </ul>
-      <h3>Mistakes</h3>
-      {report.mistakes.length === 0 ? <p>No mistakes recorded.</p> : (
+      <h3>{t.mistakes}</h3>
+      {report.mistakes.length === 0 ? <p>{t.noMistakes}</p> : (
         <ul>
           {report.mistakes.map((m) => (
             <li key={m.errorType}>
-              {m.errorType}: {m.count} {m.count === 1 ? "time" : "times"}
-              {m.repeated && <strong> (needs practice)</strong>}
+              {t[m.errorType] ?? m.errorType}: {t.times(m.count)}
+              {m.repeated && <strong> {t.practice}</strong>}
             </li>
           ))}
         </ul>

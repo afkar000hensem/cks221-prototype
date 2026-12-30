@@ -1,10 +1,12 @@
 import { useState } from 'react'
+import { useLanguage } from './child/lang.jsx'
 import './staff.css'
 
 export default function LoginPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
+  const { t, toggle, button } = useLanguage()
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -21,25 +23,26 @@ export default function LoginPage() {
       sessionStorage.setItem('role', data.role)
       window.location.assign(data.role === 'admin' ? '/admin' : '/#teacher')
     } catch {
-      setMessage('Cannot reach the server')
+      setMessage('offline')
     }
   }
 
   return (
     <main className="staff staff-login">
-      <a className="button" href="/">← Go back</a>
+      <a className="button" href="/">← {t.goBack}</a>
+      <button onClick={toggle}>🌐 {button}</button>
       <form className="card" onSubmit={handleSubmit}>
-        <h2>Teacher / Admin Login</h2>
+        <h2>{t.loginTitle}</h2>
         <label>
-          Username
+          {t.username}
           <input value={username} onChange={(e) => setUsername(e.target.value)} required />
         </label>
         <label>
-          Password
+          {t.password}
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
-        <button>Log in</button>
-        <p role="alert">{message}</p>
+        <button>{t.login}</button>
+        <p role="alert">{t[message] ?? message}</p>
       </form>
     </main>
   )

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import StaffHeader from './StaffHeader.jsx'
+import { useLanguage } from './child/lang.jsx'
 
 async function api(path, method = 'GET', body) {
   const res = await fetch(`/api/admin/${path}`, {
@@ -11,7 +12,7 @@ async function api(path, method = 'GET', body) {
     body: body && JSON.stringify(body),
   })
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.error || 'Please log in as admin at /login')
+  if (!res.ok) throw new Error(data.error || 'adminLogin')
   return data
 }
 
@@ -34,6 +35,7 @@ export default function AdminPanel() {
   const [content, setContent] = useState({ activities: [], questions: [] })
   const [role, setRole] = useState('child')
   const [message, setMessage] = useState('')
+  const { t } = useLanguage()
 
   async function load() {
     try {
@@ -48,7 +50,7 @@ export default function AdminPanel() {
   async function run(path, method, body) {
     try {
       await api(path, method, body)
-      setMessage('Saved')
+      setMessage('saved')
       await load()
       return true
     } catch (err) {
@@ -57,63 +59,63 @@ export default function AdminPanel() {
     }
   }
 
-  const remove = (path, label) => window.confirm(`Delete ${label}?`) && run(path, 'DELETE')
+  const remove = (path, label) => window.confirm(t.confirmDelete(label)) && run(path, 'DELETE')
   const teachers = users.filter((u) => u.role === 'teacher')
   const children = users.filter((u) => u.role === 'child')
 
   function editUser(u) {
-    const name = window.prompt('Name', u.name)
+    const name = window.prompt(t.name, u.name)
     if (name === null) return
-    const password = u.role === 'child' ? '' : window.prompt('New password (leave empty to keep)', '')
+    const password = u.role === 'child' ? '' : window.prompt(t.newPassword, '')
     run(`users/${u.id}`, 'PUT', { name, password })
   }
 
   function editClass(c) {
-    const name = window.prompt('Class name', c.name)
+    const name = window.prompt(t.className, c.name)
     if (name) run(`classes/${c.id}`, 'PUT', { name })
   }
 
   function editQuestion(q) {
-    const prompt = window.prompt('Question', q.prompt)
+    const prompt = window.prompt(t.question, q.prompt)
     if (prompt === null) return
-    const options = window.prompt('Options, separated by commas', q.options.join(','))
+    const options = window.prompt(t.editOptions, q.options.join(','))
     if (options === null) return
-    const answer = window.prompt('Correct answer', q.answer)
+    const answer = window.prompt(t.answer, q.answer)
     if (answer === null) return
     run(`content/${q.id}`, 'PUT', { prompt, options: list(options), answer: answer.trim() })
   }
 
   return (
     <main className="staff">
-      <StaffHeader title="Admin panel" />
-      {['Users', 'Classes', 'Content'].map((t) => (
-        <button key={t} aria-pressed={tab === t} onClick={() => { setTab(t); setMessage('') }}>{t}</button>
+      <StaffHeader />
+      {['Users', 'Classes', 'Content'].map((x) => (
+        <button key={x} aria-pressed={tab === x} onClick={() => { setTab(x); setMessage('') }}>{t[x.toLowerCase()]}</button>
       ))}
-      <p role="alert">{message}</p>
+      <p role="alert">{t[message] ?? message}</p>
 
       {tab === 'Users' && (
         <div className="card">
-          <Form button="Add user" onSave={(f) => run('users', 'POST', { ...f, role, pictures: list(f.pictures || '') })}>
+          <Form button={t.addUser} onSave={(f) => run('users', 'POST', { ...f, role, pictures: list(f.pictures || '') })}>
             <select value={role} onChange={(e) => setRole(e.target.value)}>
-              <option value="child">Child</option>
-              <option value="teacher">Teacher</option>
-              <option value="admin">Admin</option>
+              <option value="child">{t.child}</option>
+              <option value="teacher">{t.teacher}</option>
+              <option value="admin">{t.admin}</option>
             </select>
-            <input name="name" placeholder="Name" required />
+            <input name="name" placeholder={t.name} required />
             {role === 'child' ? (
               <input name="pictures" placeholder="cat,sun,ball" required />
             ) : (
               <>
-                <input name="username" placeholder="Username" required />
-                <input name="password" type="password" placeholder="Password (8+)" required />
+                <input name="username" placeholder={t.username} required />
+                <input name="password" type="password" placeholder={t.passwordHint} required />
               </>
             )}
           </Form>
           <ul>
             {users.map((u) => (
               <li key={u.id}>
-                {u.name} ({u.role}) <button onClick={() => editUser(u)}>Edit</button>
-                <button onClick={() => remove(`users/${u.id}`, u.name)}>Delete</button>
+                {u.name} ({t[u.role]}) <button onClick={() => editUser(u)}>{t.edit}</button>
+                <button onClick={() => remove(`users/${u.id}`, u.name)}>{t.delete}</button>
               </li>
             ))}
           </ul>
@@ -122,25 +124,25 @@ export default function AdminPanel() {
 
       {tab === 'Classes' && (
         <div className="card">
-          <Form button="Add class" onSave={(f) => run('classes', 'POST', f)}>
-            <input name="name" placeholder="Class name" required />
+          <Form button={t.addClass} onSave={(f) => run('classes', 'POST', f)}>
+            <input name="name" placeholder={t.className} required />
             <select name="teacherId" required>
-              {teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+              {teachers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
             </select>
           </Form>
           {classes.map((c) => (
             <section key={c.id}>
               <h2>{c.name} ({c.teacher})</h2>
-              <button onClick={() => editClass(c)}>Rename</button>
-              <button onClick={() => remove(`classes/${c.id}`, c.name)}>Delete class</button>
+              <button onClick={() => editClass(c)}>{t.rename}</button>
+              <button onClick={() => remove(`classes/${c.id}`, c.name)}>{t.deleteClass}</button>
               <ul>
                 {c.students.map((s) => (
                   <li key={s.id}>
-                    {s.name} <button onClick={() => remove(`classes/${c.id}/students/${s.id}`, `${s.name} from this class`)}>Remove</button>
+                    {s.name} <button onClick={() => remove(`classes/${c.id}/students/${s.id}`, t.fromClass(s.name))}>{t.remove}</button>
                   </li>
                 ))}
               </ul>
-              <Form button="Add child" onSave={(f) => run(`classes/${c.id}/students`, 'POST', f)}>
+              <Form button={t.addChild} onSave={(f) => run(`classes/${c.id}/students`, 'POST', f)}>
                 <select name="childId" required>
                   {children.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
                 </select>
@@ -152,7 +154,7 @@ export default function AdminPanel() {
 
       {tab === 'Content' && (
         <div className="card">
-          <Form button="Add question" onSave={(f) => run('content', 'POST', { ...f, options: list(f.options), answer: f.answer.trim() })}>
+          <Form button={t.addQuestion} onSave={(f) => run('content', 'POST', { ...f, options: list(f.options), answer: f.answer.trim() })}>
             <select name="activityId" required>
               {content.activities.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
             </select>
@@ -160,16 +162,16 @@ export default function AdminPanel() {
               <option value="en">English</option>
               <option value="ms">Bahasa Melayu</option>
             </select>
-            <input name="prompt" placeholder="Question" required />
-            <input name="options" placeholder="Options: b,d" required />
-            <input name="answer" placeholder="Correct answer" required />
-            <input name="errorType" placeholder="Error type" />
+            <input name="prompt" placeholder={t.question} required />
+            <input name="options" placeholder={t.options} required />
+            <input name="answer" placeholder={t.answer} required />
+            <input name="errorType" placeholder={t.errorType} />
           </Form>
           <ul>
             {content.questions.map((q) => (
               <li key={q.id}>
-                [{q.activity}, {q.language}] {q.prompt} <button onClick={() => editQuestion(q)}>Edit</button>
-                <button onClick={() => remove(`content/${q.id}`, q.prompt)}>Delete</button>
+                [{q.activity}, {q.language}] {q.prompt} <button onClick={() => editQuestion(q)}>{t.edit}</button>
+                <button onClick={() => remove(`content/${q.id}`, q.prompt)}>{t.delete}</button>
               </li>
             ))}
           </ul>

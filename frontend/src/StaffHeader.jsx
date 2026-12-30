@@ -1,6 +1,8 @@
+import { useLanguage } from './child/lang.jsx'
 import './staff.css'
 
 export default function StaffHeader() {
+  const { t, toggle, button } = useLanguage()
   const name = sessionStorage.getItem('name') || ''
   const isAdmin = sessionStorage.getItem('role') === 'admin'
 
@@ -11,10 +13,11 @@ export default function StaffHeader() {
 
   return (
     <header className="staff-header">
-      <h1>
-        Hello {isAdmin ? 'Admin' : 'Teacher'} {name}! Welcome to your {isAdmin ? 'Panel' : 'Dashboard'}!
-      </h1>
-      <button onClick={logOut}>Log out</button>
+      <h1>{isAdmin ? t.adminGreeting(name) : t.teacherGreeting(name)}</h1>
+      <div>
+        <button onClick={toggle}>🌐 {button}</button>
+        <button onClick={logOut}>🚪 {t.logout}</button>
+      </div>
     </header>
   )
 }
