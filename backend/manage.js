@@ -143,6 +143,7 @@ export function manageRoutes(app, db, requireRole) {
       `SELECT c.id, a.title AS activity, c.language, c.prompt, c.options,
               c.correct_answer AS answer, c.category AS "errorType"
        FROM activity_content c JOIN activities a ON a.id = c.activity_id
+       WHERE NOT c.deleted
        ORDER BY a.title, c.created_at, c.question_key`);
     res.json({ activities: activities.rows, questions: questions.rows });
   }, STAFF);
@@ -152,7 +153,7 @@ export function manageRoutes(app, db, requireRole) {
     if (!activityId || !checkQuestion(req.body)) return fail(res, BAD_QUESTION);
     // Results are matched by question text, so it must be unique in an activity
     const same = await db.query(
-      'SELECT 1 FROM activity_content WHERE activity_id = $1 AND language = $2 AND prompt = $3',
+      'SELECT 1 FROM activity_content WHERE activity_id = $1 AND language = $2 AND prompt = $3 AND NOT deleted',
       [activityId, language, prompt]);
     if (same.rowCount) return fail(res, DUPLICATE, 409);
     await db.query(
@@ -170,7 +171,7 @@ export function manageRoutes(app, db, requireRole) {
     const same = await db.query(
       `SELECT 1 FROM activity_content c JOIN activity_content me
          ON me.activity_id = c.activity_id AND me.language = c.language
-       WHERE me.id = $1 AND c.id <> me.id AND c.prompt = $2`, [req.params.id, prompt]);
+       WHERE me.id = $1 AND c.id <> me.id AND c.prompt = $2 AND NOT c.deleted`, [req.params.id, prompt]);
     if (same.rowCount) return fail(res, DUPLICATE, 409);
     // If the wording changes, the old read-aloud text no longer fits
     done(res, await db.query(
@@ -181,6 +182,7 @@ export function manageRoutes(app, db, requireRole) {
   }, STAFF);
 
   route('delete', '/api/content/:id', async (req, res) => {
-    done(res, await db.query('DELETE FROM activity_content WHERE id = $1', [req.params.id]));
+    // Hidden, not erased: children's earlier answers still point to this question
+    done(res, await db.query('UPDATE activity_content SET deleted = TRUE WHERE id = $1', [req.params.id]));
   }, STAFF);
 }

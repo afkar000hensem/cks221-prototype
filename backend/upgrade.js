@@ -6,7 +6,8 @@ import pg from 'pg';
 const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 await db.query(`ALTER TABLE activity_content
   ADD COLUMN IF NOT EXISTS speak TEXT,
-  ADD COLUMN IF NOT EXISTS passage TEXT`);
+  ADD COLUMN IF NOT EXISTS passage TEXT,
+  ADD COLUMN IF NOT EXISTS deleted BOOLEAN NOT NULL DEFAULT FALSE`);
 
 const folder = new URL('../frontend/src/activities/modules/', import.meta.url);
 for (const file of fs.readdirSync(folder).filter((f) => f.endsWith('.js'))) {

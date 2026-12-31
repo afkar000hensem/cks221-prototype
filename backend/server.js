@@ -1,6 +1,3 @@
-// Placeholder from Person 1.
-// Person 2 will develop the actual backend.
-
 import { manageRoutes } from './manage.js';
 import express from 'express';
 import pg from 'pg';
@@ -78,7 +75,7 @@ app.post('/api/results', requireRole('child'), async (req, res) => {
       const { rows: questions } = await client.query(
         `SELECT c.id, c.activity_id, c.prompt, c.category, c.correct_answer
          FROM activity_content c JOIN activities a ON a.id = c.activity_id
-         WHERE a.title = $1 AND c.language = 'en'`, [item.activity]);
+         WHERE a.title = $1 AND c.language = 'en' AND NOT c.deleted`, [item.activity]);
       if (questions.length === 0) continue;
 
       // The server marks the answers itself, so a score cannot be faked
@@ -196,7 +193,7 @@ app.get('/api/activities/:name', async (req, res) => {
     `SELECT c.prompt, c.options, c.correct_answer AS answer, c.category AS "errorType",
             COALESCE(c.speak, c.prompt) AS speak, c.passage, a.title AS activity
      FROM activity_content c JOIN activities a ON a.id = c.activity_id
-     WHERE a.title = $1 AND c.language = 'en' AND a.status = 'published'
+     WHERE a.title = $1 AND c.language = 'en' AND a.status = 'published' AND NOT c.deleted
      ORDER BY c.created_at, c.question_key`, [req.params.name]);
   if (rows.length === 0) return res.status(404).json({ error: 'No questions' });
   res.json(rows);
