@@ -46,11 +46,13 @@ export default function PictureLogin({ onLogin }) {
       const data = await res.json();
       if (res.ok) {
         localStorage.setItem("token", data.token);
+        localStorage.setItem("childId", child.id);
         return onLogin(data);
       }
       setMessage(res.status === 401 ? "wrong" : data.error);
     } catch {
       if (import.meta.env.DEV && pictures.join(",") === DEMO_SECRET) {
+        localStorage.setItem("childId", child.id);
         return onLogin({ name: child.name, role: "child" });
       }
       setMessage(import.meta.env.DEV ? "wrong" : "offline");

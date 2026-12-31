@@ -2,9 +2,6 @@ import { useEffect, useState } from "react";
 import { useLanguage } from "./lang.jsx";
 import { getResults } from "../progress/resultStore.js";
 
-// ActivityRunner saves every result under this ID for now
-const SAVED_CHILD = "c1";
-
 // Add a new badge here; the page does not need to change
 const BADGES = [
   { id: "first", icon: "🌱", need: 1 },
@@ -20,7 +17,7 @@ export default function Rewards({ onBack }) {
   useEffect(() => {
     getResults()
       .then((rows) =>
-        setStars(rows.filter((r) => r.child === SAVED_CHILD).reduce((sum, r) => sum + r.stars, 0))
+        setStars(rows.filter((r) => r.owner === localStorage.getItem("childId")).reduce((sum, r) => sum + r.stars, 0))
       )
       .catch(() => setFailed(true));
   }, []);

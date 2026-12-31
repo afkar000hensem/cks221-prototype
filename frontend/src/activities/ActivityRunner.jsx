@@ -48,7 +48,7 @@ export default function ActivityRunner({ activity, onBack }) {
     flash(r.stars)
 
     // Local copy for the teacher dashboard
-    saveResultToIndexedDB(r, DASHBOARD_CHILD).catch(console.error)
+    saveResultToIndexedDB({ ...r, owner: localStorage.getItem('childId') }, DASHBOARD_CHILD).catch(console.error)
 
     const next = [...results, { prompt: q.prompt, chosen, ...r }]
 
