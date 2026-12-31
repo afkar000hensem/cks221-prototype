@@ -10,6 +10,9 @@ const TEXT = {
     audiobook: "Audiobooks", phonics: "Phonics Match", quiz: "Quiz", rewards: "My Rewards", counting: "Count the Stars",
     cat: "cat", fish: "fish", apple: "apple", ball: "ball", car: "car", star: "star", dog: "dog", sun: "sun",
     wrong: "Let’s try again", offline: "Cannot reach the server",
+    listen: "Listen", listenStory: "Listen to story", wellDone: "Well done!", backActivities: "Back to activities",
+    questionOf: (i, n) => `Question ${i} of ${n}`,
+    earned: (s, n) => `You earned ${s} ${s === 1 ? "star" : "stars"} out of ${n}.`,
 
     logout: "Log out", staffLink: "Teacher / Admin", goBack: "Go back",
     loginTitle: "Teacher / Admin Login", username: "Username", password: "Password", login: "Log in",
@@ -42,6 +45,9 @@ const TEXT = {
     audiobook: "Buku Audio", phonics: "Padan Bunyi", quiz: "Kuiz", rewards: "Ganjaran Saya", counting: "Kira Bintang",
     cat: "kucing", fish: "ikan", apple: "epal", ball: "bola", car: "kereta", star: "bintang", dog: "anjing", sun: "matahari",
     wrong: "Jom cuba lagi", offline: "Server tidak dapat dihubungi",
+    listen: "Dengar", listenStory: "Dengar cerita", wellDone: "Syabas!", backActivities: "Kembali ke aktiviti",
+    questionOf: (i, n) => `Soalan ${i} daripada ${n}`,
+    earned: (s, n) => `Awak dapat ${s} bintang daripada ${n}.`,
 
     logout: "Log keluar", staffLink: "Guru / Pentadbir", goBack: "Kembali",
     loginTitle: "Log Masuk Guru / Pentadbir", username: "Nama pengguna", password: "Kata laluan", login: "Log masuk",
