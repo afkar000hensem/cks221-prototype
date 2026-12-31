@@ -15,7 +15,7 @@ app.get('/api/health', (req, res) => {
 app.use(express.json());
 
 const loginLimit = rateLimit({
-  windowMs: 15 * 60 * 1000,
+  windowMs: 5 * 60 * 1000,
   limit: 10,
   skipSuccessfulRequests: true,
   message: { error: 'Too many attempts. Try again later.' },

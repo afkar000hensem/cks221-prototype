@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLanguage } from './child/lang.jsx'
+import { useLockout } from './useLockout.js'
 import './staff.css'
 
 export default function LoginPage() {
@@ -7,15 +8,18 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const { t, toggle, button } = useLanguage()
+  const { locked, text, lock } = useLockout()
 
   async function handleSubmit(e) {
     e.preventDefault()
+    setMessage('')
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password }),
       })
+      if (res.status === 429) return lock(res)
       const data = await res.json()
       if (!res.ok) return setMessage(data.error)
       sessionStorage.setItem('token', data.token)
@@ -41,8 +45,8 @@ export default function LoginPage() {
           {t.password}
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
-        <button>{t.login}</button>
-        <p role="alert">{t[message] ?? message}</p>
+        <button disabled={locked}>{t.login}</button>
+        <p role="alert">{locked ? text : t[message] ?? message}</p>
       </form>
     </main>
   )
