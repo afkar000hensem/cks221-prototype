@@ -4,6 +4,7 @@ import { useLanguage } from "./lang.jsx";
 const PICTURES = { cat: "🐱", dog: "🐶", sun: "☀️", ball: "⚽", fish: "🐟", star: "⭐" };
 // Used only by "npm run dev" when the server is not running
 const DEMO_SECRET = "cat,sun,ball";
+const DEMO_PROFILES = [{ id: "demo", name: "Adam" }];
 
 export default function PictureLogin({ onLogin }) {
   const [child, setChild] = useState(null);
@@ -15,10 +16,16 @@ export default function PictureLogin({ onLogin }) {
 
   useEffect(() => {
     fetch("/api/auth/children")
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error("server error");
+        return res.json();
+      })
       .then(setProfiles)
-      .catch(() => setProfiles([]));
-}, []);
+      .catch(() => {
+        if (import.meta.env.DEV) return setProfiles(DEMO_PROFILES);
+        setMessage("offline");
+      });
+  }, []);
 
   async function login(pictures) {
     try {
@@ -66,11 +73,11 @@ export default function PictureLogin({ onLogin }) {
         <h1>{child ? t.tap : t.who}</h1>
         <div>
           <button onClick={toggle}>🌐 {button}</button>{" "}
-          <a className="link-button" href="/login">Teacher / Admin</a>{" "}
+          <a className="link-button" href="/login">{t.staffLink}</a>{" "}
           {child && <button onClick={back} disabled={busy}>⬅ {t.back}</button>}
         </div>
       </header>
-      {child && (
+      {(child || message) && (
         <p role="status">
           {message ? `🙂 ${t[message] ?? message}` : `${picked.length} ${t.picked}`}
         </p>

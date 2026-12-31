@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLanguage } from '../child/lang.jsx'
 import { playSound } from '../effects/sounds.js'
 import { saveResult } from '../sync/queue'
 import { saveResultToIndexedDB } from '../progress/resultStore.js'
@@ -24,6 +25,8 @@ export default function ActivityRunner({ activity, onBack }) {
   const [session] = useState(() => activity.start())
   const [i, setI] = useState(0)
   const [results, setResults] = useState([])
+  const { t } = useLanguage()
+  const title = t[activity.id] ?? activity.title
 
   const answer = chosen => {
     const q = session.questions[i]
@@ -55,17 +58,13 @@ export default function ActivityRunner({ activity, onBack }) {
     return (
       <main className="screen activity-screen">
         <header className="activity-header">
-          <h1>{activity.title}</h1>
+          <h1>{title}</h1>
         </header>
         <section className="activity-result" aria-live="polite">
-          <h2>Well done!</h2>
-          <p>
-            You earned {totalStars}{' '}
-            {totalStars === 1 ? 'star' : 'stars'}
-            {' '}out of {results.length}.
-          </p>
+          <h2>{t.wellDone}</h2>
+          <p>{t.earned(totalStars, results.length)}</p>
         </section>
-        <button onClick={onBack}>Back to activities</button>
+        <button onClick={onBack}>{t.backActivities}</button>
       </main>
     )
   }
@@ -75,11 +74,11 @@ export default function ActivityRunner({ activity, onBack }) {
   return (
     <main className="screen activity-screen">
       <header className="activity-header">
-        <button onClick={onBack}>Back</button>
+        <button onClick={onBack}>{t.back}</button>
         <div>
-          <h1>{activity.title}</h1>
+          <h1>{title}</h1>
           <p className="activity-progress">
-            Question {i + 1} of {session.questions.length}
+            {t.questionOf(i + 1, session.questions.length)}
           </p>
         </div>
       </header>
@@ -88,7 +87,7 @@ export default function ActivityRunner({ activity, onBack }) {
           <div className="activity-passage">
             <p>{q.passage}</p>
             <button className="activity-audio" onClick={() => listen(q.passage)}>
-              🔊 Listen to story
+              🔊 {t.listenStory}
             </button>
           </div>
         )}
@@ -96,7 +95,7 @@ export default function ActivityRunner({ activity, onBack }) {
         <h2 id="activity-prompt">{q.prompt}</h2>
         {q.speak && (
           <button className="activity-audio" onClick={() => listen(q.speak)}>
-            🔊 Listen
+            🔊 {t.listen}
           </button>
         )}
 
