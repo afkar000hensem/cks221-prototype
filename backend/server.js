@@ -37,14 +37,14 @@ app.post('/api/auth/picture-login', loginLimit, async (req, res) => {
   res.json({ token, name: child.name, role: child.role });
 });
 
-function requireRole(role) {
+function requireRole(...roles) {
   return (req, res, next) => {
     try {
       req.user = jwt.verify(req.headers.authorization?.split(' ')[1], process.env.JWT_SECRET);
     } catch {
       return res.status(401).json({ error: 'Please log in' });
     }
-    if (req.user.role !== role) return res.status(403).json({ error: 'Access denied' });
+    if (!roles.includes(req.user.role)) return res.status(403).json({ error: 'Access denied' });
     next();
   };
 }
@@ -187,6 +187,18 @@ app.get('/api/reports', requireRole('teacher'), async (req, res) => {
 
 app.get('/api/auth/children', async (req, res) => {
   const { rows } = await db.query("SELECT id, name FROM users WHERE role = 'child' ORDER BY name");
+  res.json(rows);
+});
+
+// The questions children play. Public, so the activities work right after login
+app.get('/api/activities/:name', async (req, res) => {
+  const { rows } = await db.query(
+    `SELECT c.prompt, c.options, c.correct_answer AS answer, c.category AS "errorType",
+            COALESCE(c.speak, c.prompt) AS speak, c.passage, a.title AS activity
+     FROM activity_content c JOIN activities a ON a.id = c.activity_id
+     WHERE a.title = $1 AND c.language = 'en' AND a.status = 'published'
+     ORDER BY c.created_at, c.question_key`, [req.params.name]);
+  if (rows.length === 0) return res.status(404).json({ error: 'No questions' });
   res.json(rows);
 });
 

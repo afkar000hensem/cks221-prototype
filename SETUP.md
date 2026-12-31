@@ -70,6 +70,7 @@ Check that the query window is on **dyslexilearn**, not `postgres`.
 Do this after either way. In the `backend` folder:
 
     node --env-file=.env seed-all.js
+    node --env-file=.env upgrade.js
 
 It prints how many rows each table has, for example `users`, `classes` and `activities`.
 

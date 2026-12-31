@@ -7,7 +7,7 @@ import ChildHome from './child/ChildHome.jsx'
 import Rewards from './child/Rewards.jsx'
 import LoginPage from './LoginPage.jsx'
 import ChildLogin from './child/PictureLogin.jsx'
-import ActivityRunner from './activities/ActivityRunner.jsx'
+import ActivityLoader from './activities/ActivityLoader.jsx'
 import { getActivity } from './activities/ActivityRegistry.js'
 import AdminPanel from './AdminPanel.jsx'
 import PracticeDemo from './progress/PracticeDemo.jsx'
@@ -47,7 +47,7 @@ function App() {
     const activity = getActivity(openId)
 
     if (activity) {
-      return <ActivityRunner activity={activity} onBack={() => setOpenId(null)} />
+      return <ActivityLoader key={openId} id={openId} onBack={() => setOpenId(null)} />
     }
 
     return (
