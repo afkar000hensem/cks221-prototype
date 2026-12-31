@@ -59,8 +59,8 @@ const TEXT = {
 
     logout: "Log keluar", staffLink: "Guru / Pentadbir", goBack: "Kembali",
     loginTitle: "Log Masuk Guru / Pentadbir", username: "Nama pengguna", password: "Kata laluan", login: "Log masuk",
-    teacherGreeting: (name) => `Hai Cikgu ${name}! Selamat datang ke papan pemuka anda!`,
-    adminGreeting: (name) => `Hai Pentadbir ${name}! Selamat datang ke panel anda!`,
+    teacherGreeting: (name) => `Hai Cikgu ${name}! Selamat Datang ke Papan Pemuka Anda!`,
+    adminGreeting: (name) => `Hai Pentadbir ${name}! Selamat Datang ke Panel Anda!`,
     reports: "Laporan individu", loadError: "Keputusan tidak dapat dimuatkan. Sila log masuk sebagai guru.",
     overview: "Ringkasan kelas", common: "Kesilapan paling kerap", none: "tiada lagi",
     child: "Kanak-kanak", teacher: "Guru", admin: "Pentadbir", answers: "Jawapan", correct: "Betul", stars: "Bintang",
