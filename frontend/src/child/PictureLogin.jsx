@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "./lang.jsx";
+import { useLockout } from "../useLockout.js";
 
 const PICTURES = { cat: "🐱", dog: "🐶", sun: "☀️", ball: "⚽", fish: "🐟", star: "⭐" };
 // Used only by "npm run dev" when the server is not running
@@ -13,6 +14,7 @@ export default function PictureLogin({ onLogin }) {
   const [busy, setBusy] = useState(false);
   const { t, toggle, button } = useLanguage();
   const [profiles, setProfiles] = useState([]);
+  const { locked, text, lock } = useLockout();
 
   useEffect(() => {
     fetch("/api/auth/children")
@@ -35,6 +37,12 @@ export default function PictureLogin({ onLogin }) {
         body: JSON.stringify({ childId: child.id, pictures }),
       });
       if (res.status >= 500) throw new Error("server down");
+      if (res.status === 429) {
+        lock(res);
+        setPicked([]);
+        setBusy(false);
+        return;
+      }
       const data = await res.json();
       if (res.ok) {
         localStorage.setItem("token", data.token);
@@ -77,9 +85,9 @@ export default function PictureLogin({ onLogin }) {
           {child && <button onClick={back} disabled={busy}>⬅ {t.back}</button>}
         </div>
       </header>
-      {(child || message) && (
+      {(child || message || locked) && (
         <p role="status">
-          {message ? `🙂 ${t[message] ?? message}` : `${picked.length} ${t.picked}`}
+          {locked ? `⏳ ${text}` : message ? `🙂 ${t[message] ?? message}` : `${picked.length} ${t.picked}`}
         </p>
       )}
       <div className="tiles">
@@ -91,7 +99,7 @@ export default function PictureLogin({ onLogin }) {
               </button>
             ))
           : Object.entries(PICTURES).map(([id, icon]) => (
-              <button key={id} className="tile" disabled={busy} onClick={() => choose(id)}>
+              <button key={id} className="tile" disabled={busy || locked} onClick={() => choose(id)}>
                 <span aria-hidden="true">{icon}</span>
                 {t[id]}
               </button>
