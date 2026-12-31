@@ -22,6 +22,14 @@ function listen(text, lang = 'en-US') {
 
 const DASHBOARD_CHILD = 'c1' // Aina, until the dashboard uses the logged-in child
 
+// Brief green or red tint over the whole screen. It does not block taps.
+function flash(correct) {
+    const tint = document.createElement('div')
+    tint.style.cssText = `position:fixed;inset:0;z-index:9999;pointer-events:none;background:${correct ? '#22c55e' : '#ef4444'}`
+    document.body.append(tint)
+    tint.animate([{ opacity: 0.45 }, { opacity: 0 }], 400).onfinish = () => tint.remove()
+}
+
 export default function ActivityRunner({ activity, onBack }) {
   const [session] = useState(() => activity.start())
   const [i, setI] = useState(0)
@@ -37,6 +45,7 @@ export default function ActivityRunner({ activity, onBack }) {
     const r = activity.complete(q, chosen)
 
     playSound(r.stars ? 'correct' : 'wrong')
+    flash(r.stars)
 
     // Local copy for the teacher dashboard
     saveResultToIndexedDB(r, DASHBOARD_CHILD).catch(console.error)
