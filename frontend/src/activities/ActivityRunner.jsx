@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useLanguage } from '../child/lang.jsx'
+import { MS } from '../child/questions.ms.js'
 import { playSound } from '../effects/sounds.js'
 import { saveResult } from '../sync/queue'
 import { saveResultToIndexedDB } from '../progress/resultStore.js'
 
-function listen(text) {
+function listen(text, lang = 'en-US') {
     if (!('speechSynthesis' in window)) {
         return;
     }
@@ -12,7 +13,7 @@ function listen(text) {
     window.speechSynthesis.cancel();
 
     const voice = new SpeechSynthesisUtterance(text);
-    voice.lang = 'en-US';
+    voice.lang = lang;
     voice.rate = 0.85;
     voice.volume = 0.6;
 
@@ -25,8 +26,11 @@ export default function ActivityRunner({ activity, onBack }) {
   const [session] = useState(() => activity.start())
   const [i, setI] = useState(0)
   const [results, setResults] = useState([])
-  const { t } = useLanguage()
+  const { t, toggle, button } = useLanguage()
   const title = t[activity.id] ?? activity.title
+  const ms = t.speech === 'ms-MY'
+  const show = text => (ms && MS[text]) || text
+  const say = text => listen(show(text), ms && MS[text] ? 'ms-MY' : 'en-US')
 
   const answer = chosen => {
     const q = session.questions[i]
@@ -75,6 +79,7 @@ export default function ActivityRunner({ activity, onBack }) {
     <main className="screen activity-screen">
       <header className="activity-header">
         <button onClick={onBack}>{t.back}</button>
+        <button onClick={toggle}>🌐 {button}</button>
         <div>
           <h1>{title}</h1>
           <p className="activity-progress">
@@ -85,16 +90,16 @@ export default function ActivityRunner({ activity, onBack }) {
       <section className="activity-content" aria-labelledby="activity-prompt">
         {q.passage && (
           <div className="activity-passage">
-            <p>{q.passage}</p>
-            <button className="activity-audio" onClick={() => listen(q.passage)}>
+            <p>{show(q.passage)}</p>
+            <button className="activity-audio" onClick={() => say(q.passage)}>
               🔊 {t.listenStory}
             </button>
           </div>
         )}
 
-        <h2 id="activity-prompt">{q.prompt}</h2>
+        <h2 id="activity-prompt">{show(q.prompt)}</h2>
         {q.speak && (
-          <button className="activity-audio" onClick={() => listen(q.speak)}>
+          <button className="activity-audio" onClick={() => say(q.speak)}>
             🔊 {t.listen}
           </button>
         )}
@@ -107,7 +112,7 @@ export default function ActivityRunner({ activity, onBack }) {
               key={o}
               onClick={() => answer(o)}
             >
-              {o}
+              {show(o)}
             </button>
           ))}
         </div>

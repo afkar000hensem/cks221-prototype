@@ -4,6 +4,7 @@ import '@fontsource/lexend/600.css'
 import './theme/theme.css'
 import './progress/progress.css'
 import ChildHome from './child/ChildHome.jsx'
+import Rewards from './child/Rewards.jsx'
 import LoginPage from './LoginPage.jsx'
 import ChildLogin from './child/PictureLogin.jsx'
 import ActivityRunner from './activities/ActivityRunner.jsx'
@@ -41,6 +42,7 @@ function App() {
   if (page === '#teacher') return <TeacherDashboard />
   if (page === '#practice') return <PracticeDemo />
 
+  if (openId === 'rewards') return <Rewards onBack={() => setOpenId(null)} />
   if (openId) {
     const activity = getActivity(openId)
 
