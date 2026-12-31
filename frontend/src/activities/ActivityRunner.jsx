@@ -69,7 +69,6 @@ export default function ActivityRunner({ activity, onBack }) {
           <p>{t.earned(totalStars, results.length)}</p>
         </section>
         <button onClick={onBack}>{t.backActivities}</button>
-        <button onClick={toggle}>🌐 {button}</button>
       </main>
     )
   }
@@ -80,6 +79,7 @@ export default function ActivityRunner({ activity, onBack }) {
     <main className="screen activity-screen">
       <header className="activity-header">
         <button onClick={onBack}>{t.back}</button>
+        <button onClick={toggle}>🌐 {button}</button>
         <div>
           <h1>{title}</h1>
           <p className="activity-progress">
